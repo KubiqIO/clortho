@@ -60,3 +60,31 @@ jobs:
 
       - name: Build
         run: make build
+
+  e2e:
+    name: Container End-to-End Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run container end-to-end tests
+        run: make test-e2e
+        env:
+          E2E_ARTIFACT_DIR: ${{ runner.temp }}/clortho-e2e
+
+      - name: Upload container logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clortho-e2e-logs
+          path: ${{ runner.temp }}/clortho-e2e
+          if-no-files-found: ignore
+          retention-days: 7

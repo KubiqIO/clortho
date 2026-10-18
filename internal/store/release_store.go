@@ -2,8 +2,10 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"clortho/internal/models"
@@ -264,6 +266,9 @@ func (s *PostgresReleaseStore) GetRelease(ctx context.Context, releaseID string)
 	row := s.DB.QueryRow(ctx, query, releaseID)
 	var r models.Release
 	if err := row.Scan(&r.ID, &r.OwnerID, &r.ProductID, &r.ProductGroupID, &r.Version, &r.CreatedAt); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, errors.New("release not found")
+		}
 		return nil, fmt.Errorf("failed to scan release: %w", err)
 	}
 	return &r, nil

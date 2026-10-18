@@ -15,7 +15,7 @@ test:
 	go test -v $$(go list ./... | grep -v /scripts)
 
 test-e2e:
-	go test -v ./internal/api -run TestLicenseLifecycle
+	go test -tags=e2e -count=1 -timeout=15m -v ./tests/e2e
 
 test-all:
 	$(MAKE) test

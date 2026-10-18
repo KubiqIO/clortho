@@ -200,7 +200,7 @@ func (s *PostgresLicenseStore) GetLicenseByKey(ctx context.Context, key string) 
 		FROM licenses l
 		LEFT JOIN license_features lf ON l.id = lf.license_id
 		LEFT JOIN features f ON lf.feature_id = f.id
-		LEFT JOIN license_releases lr ON l.id = lr.release_id
+		LEFT JOIN license_releases lr ON l.id = lr.license_id
 		LEFT JOIN releases r ON lr.release_id = r.id
 		WHERE l.key = $1
 		GROUP BY l.id
@@ -257,7 +257,7 @@ func (s *PostgresLicenseStore) GetLicense(ctx context.Context, id string) (*mode
 		FROM licenses l
 		LEFT JOIN license_features lf ON l.id = lf.license_id
 		LEFT JOIN features f ON lf.feature_id = f.id
-		LEFT JOIN license_releases lr ON l.id = lr.release_id
+		LEFT JOIN license_releases lr ON l.id = lr.license_id
 		LEFT JOIN releases r ON lr.release_id = r.id
 		WHERE l.id = $1
 		GROUP BY l.id
@@ -317,7 +317,7 @@ func (s *PostgresLicenseStore) ListLicenses(ctx context.Context, ownerID *string
 		FROM licenses l
 		LEFT JOIN license_features lf ON l.id = lf.license_id
 		LEFT JOIN features f ON lf.feature_id = f.id
-		LEFT JOIN license_releases lr ON l.id = lr.release_id
+		LEFT JOIN license_releases lr ON l.id = lr.license_id
 		LEFT JOIN releases r ON lr.release_id = r.id
 	`
 

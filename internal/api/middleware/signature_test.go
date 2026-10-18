@@ -34,8 +34,11 @@ func TestResponseSigningMiddleware(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.Equal(t, "hello world", w.Body.String())
 
-	sigHeader := w.Header().Get("X-Clortho-Signature")
-	tsHeader := w.Header().Get("X-Clortho-Timestamp")
+	// Result snapshots the headers actually committed to the client.
+	response := w.Result()
+	defer response.Body.Close()
+	sigHeader := response.Header.Get("X-Clortho-Signature")
+	tsHeader := response.Header.Get("X-Clortho-Timestamp")
 
 	assert.NotEmpty(t, sigHeader, "Signature header should be present")
 	assert.NotEmpty(t, tsHeader, "Timestamp header should be present")

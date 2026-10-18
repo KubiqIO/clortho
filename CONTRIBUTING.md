@@ -93,6 +93,24 @@ Thank you for your interest in contributing to Clortho! This document provides g
 - Use table-driven tests where appropriate
 - Integration tests use testcontainers for PostgreSQL
 
+`make test-e2e` runs the HTTP end-to-end suite in `tests/e2e`. It requires a
+running Docker daemon and builds the production `Dockerfile` from the current
+checkout. The suite starts a fresh Clortho container and PostgreSQL database on
+an isolated network with random host ports; no existing database, configuration,
+or credentials are needed. Containers, the test image, and the network are
+removed automatically, including after failures.
+
+The suite covers every API route, admin authentication, catalog CRUD, pagination
+and owner filters, license generation and import, expiration, revocation,
+feature and release restrictions, IP policies, signed responses and offline
+tokens, usage echoes, audit logs, dashboard statistics, restart persistence,
+rate limits, and retryable database failures. It uses the `e2e` build tag and
+disables Go's test cache so each run starts fresh. CI runs it as a separate job
+on pull requests and pushes to `main`.
+
+Container logs are printed on failure. Set `E2E_ARTIFACT_DIR` to also save them
+to a directory; CI uploads that directory as the `clortho-e2e-logs` artifact.
+
 ## Questions?
 
 Feel free to open an issue for questions or reach out to the maintainers.

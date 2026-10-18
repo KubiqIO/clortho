@@ -2,8 +2,10 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"clortho/internal/models"
@@ -272,6 +274,9 @@ func (s *PostgresFeatureStore) GetFeature(ctx context.Context, featureID string)
 	row := s.DB.QueryRow(ctx, query, featureID)
 	var f models.Feature
 	if err := row.Scan(&f.ID, &f.OwnerID, &f.ProductID, &f.ProductGroupID, &f.Name, &f.Code, &f.Description, &f.CreatedAt); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, errors.New("feature not found")
+		}
 		return nil, fmt.Errorf("failed to scan feature: %w", err)
 	}
 	return &f, nil
