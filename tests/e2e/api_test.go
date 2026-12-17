@@ -5,6 +5,7 @@ package e2e_test
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 	"testing"
 	"time"
 
@@ -94,7 +95,21 @@ func TestContainerAPI(t *testing.T) {
 		defer cancel()
 		timeout := time.Second
 		require.NoError(t, f.db.Stop(ctx, &timeout))
-		defer func() { require.NoError(t, f.db.Start(ctx)) }()
+		defer func() {
+			require.NoError(t, f.db.Start(ctx))
+			// The container can start before the API can query PostgreSQL again.
+			req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.baseURL+"/admin/products", nil)
+			require.NoError(t, err)
+			req.Header.Set("Authorization", f.auth)
+			require.Eventually(t, func() bool {
+				resp, err := f.client.Do(req)
+				if err != nil {
+					return false
+				}
+				resp.Body.Close()
+				return resp.StatusCode == http.StatusOK
+			}, 30*time.Second, 250*time.Millisecond, "API did not recover after database restart")
+		}()
 		result := decode[map[string]any](t, f.call(t, "GET", "/check", nil, 503, licenseHeader(key)))
 		require.Equal(t, "License validation service unavailable", result["error"])
 		require.NotContains(t, result, "valid")
